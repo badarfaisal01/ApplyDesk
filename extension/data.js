@@ -39,7 +39,7 @@ const resume = {
     "end2": "Role 2 end",
     "duties2": "Role 2 responsibilities"
   },
-  "Internship": {
+  "Third role": {
     "company3": "Third employer",
     "title3": "Third title",
     "start3": "Role 3 start",

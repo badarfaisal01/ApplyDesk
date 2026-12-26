@@ -1,5 +1,31 @@
 // This function runs only in the isolated world of the tab the user opened.
-function applicationPage(actions = null) {
+function applicationPage(actions = null, batch = '') {
+  // One undo batch lives only in this document's isolated extension world.
+  const previous = globalThis.__applyDeskUndo
+  const available = previous?.url===location.href ? previous.batch : ''
+  const pending = []
+  function change(el, value) {
+    if(el.type!=='file'){
+      const ctor=el.tagName==='SELECT'?HTMLSelectElement:el.tagName==='TEXTAREA'?HTMLTextAreaElement:HTMLInputElement
+      Object.getOwnPropertyDescriptor(ctor.prototype,'value').set.call(el,value)
+    }
+    for(const name of ['input','change']) el.dispatchEvent(new Event(name,{bubbles:true,composed:true}))
+  }
+  if(actions==='undo'){
+    let restored=0
+    if(batch && batch===available){
+      delete globalThis.__applyDeskUndo
+      for(const entry of previous.entries){
+        const el=entry.element.deref()
+        if(!el?.isConnected || el.value!==entry.value || el.type!==entry.type ||
+           el.readOnly || el.matches(':disabled,[aria-disabled=true]') || el.name!==entry.name) continue
+        if(el.tagName==='SELECT' && ![...el.options].some(o=>o.value===entry.before)) continue
+        change(el,entry.before)
+        if(el.value===entry.before) restored++
+      }
+    }
+    return {restored}
+  }
   const clean = s => (s || '').replace(/\s+/g,' ').trim().slice(0,150)
   const nodes = []
   function collect(root) {
@@ -51,6 +77,7 @@ function applicationPage(actions = null) {
     }
     const a=actions.find(x=>x.id===id && x.signature===signature)
     if (!a || !el.isConnected) continue
+    const before=el.value
     try {
       if (type==='file') {
         if (!a.file || el.files.length) continue
@@ -58,14 +85,16 @@ function applicationPage(actions = null) {
         const dt = new DataTransfer()
         dt.items.add(new File([bytes],a.file.name,{type:'application/pdf'}))
         el.files=dt.files
+        change(el)
       } else {
         let value=a.value
         if (!value) continue
         if (el.tagName==='SELECT') {
-          const norm = s=>s.toLowerCase().trim().replace(/[^a-z0-9+]/g,'')
+          const norm = s=>s.toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}+]/gu,'')
           const choices=[...el.options].filter(o=>!o.disabled && !o.closest('optgroup[disabled]') && !o.hidden)
           const vals=[value,...a.aliases].map(norm).filter(Boolean)
-          const option = choices.find(o=>vals.includes(norm(o.text))) || choices.find(o=>vals.includes(norm(o.value)))
+          const exact=choices.find(o=>norm(o.text)===norm(value))
+          const option=exact || choices.find(o=>vals.includes(norm(o.text))) || choices.find(o=>vals.includes(norm(o.value)))
           if (!option) continue
           value=option.value
         } else {
@@ -74,12 +103,13 @@ function applicationPage(actions = null) {
           probe.value=value
           if (!probe.value || !probe.validity.valid) continue
         }
-        const proto=el.tagName==='SELECT'?HTMLSelectElement:el.tagName==='TEXTAREA'?HTMLTextAreaElement:HTMLInputElement
-        Object.getOwnPropertyDescriptor(proto.prototype,'value').set.call(el,value)
+        change(el,value)
+        if (el.value!==value) continue
+        pending.push({element:new WeakRef(el),before,value,type,name:el.name})
       }
-      for (const event of ['input','change']) el.dispatchEvent(new Event(event,{bubbles:true,composed:true}))
       if (el.isConnected && (type==='file'?el.files.length:el.value)) result.push(id)
     } catch { /* A custom control may reject programmatic changes. Leave it for review. */ }
   }
-  return {result,frames:document.querySelectorAll('iframe').length,origin:location.origin}
+  if (batch && pending.length) globalThis.__applyDeskUndo={url:location.href,batch,entries:pending}
+  return {result,undo:pending.length ? batch : available,frames:document.querySelectorAll('iframe').length,origin:location.origin}
 }

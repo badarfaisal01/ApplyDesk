@@ -42,7 +42,37 @@ footer{position:sticky;bottom:0;border-top:1px solid #d0dcd5;background:#fff;pad
 .options h1{font-size:32px}
 .options p{font-size:14px}
 .options section{margin:18px 0;padding:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,305px),1fr));gap:16px}
-.options section>:is(h2,p,.wide),form>section label{grid-column:1/-1}
+.options section>:is(h2,p,.wide){grid-column:1/-1}
 .options label{font-size:14px;font-weight:600}
 .options footer{border-radius:12px;box-shadow:0 0 22px #193e3212}
 #file{color:#146345;font-weight:600}
+[hidden]{display:none!important}
+.source{border-top:3px solid #137552!important}
+.file-title,.actions,#sections{display:flex;align-items:center;flex-wrap:wrap;gap:10px;grid-column:1/-1}
+.file-title{justify-content:space-between}
+#file{font-size:13px;overflow-wrap:anywhere}
+#sections a{font-size:13px;text-decoration:none;color:#234e43;font-weight:600;background:white;border:1px solid #cddcd5;padding:5px 10px;border-radius:20px}
+#sections a:hover{background:#dcf5cd}
+section{scroll-margin-top:16px}
+dialog{border:0;border-radius:16px;max-width:min(640px,95vw);padding:0;color:var(--ink);box-shadow:0 10px 60px #0b292858}
+dialog::backdrop{background:#0a282ba6}
+.review-head,dialog .actions{padding:18px 22px}
+.review-head{background:#eff8e9}
+.review-head h2{font-size:22px;margin:4px 0}
+dialog .actions{justify-content:end;border-top:1px solid #d3e0dc}
+#changes{overflow:auto;max-height:53vh}
+#changes label{display:flex;gap:12px;padding:12px 22px;border-top:1px solid #d3e0dc;cursor:pointer;overflow-wrap:anywhere}
+#changes label:hover{background:#f7f9f6}
+#changes p{font-weight:400;white-space:pre-line}
+#changes small{color:#964c10}
+#tools{margin-bottom:8px}
+#tools input{margin-top:0;background:#fff}
+#tools .actions{justify-content:space-between;gap:2px}
+#tools button,#undo{color:#11634d}
+#undo{white-space:nowrap;background:#e2f6da}
+#empty{padding:8px}
+.popup footer{gap:5px}
+#foot{font-size:12px}
+#saved{overflow-wrap:anywhere}
+.customize{float:right;padding:1px 6px;color:#146345;font-size:12px}
+.card textarea{min-height:76px;resize:vertical}

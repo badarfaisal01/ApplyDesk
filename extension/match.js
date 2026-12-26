@@ -1,15 +1,15 @@
 function norm(value) {
-  return value.replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()
+  return (value||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()
 }
 
 function suggest(items,p) {
   let role=0, previousGroup=-1, seen=new Set()
-  const hasPrefix=items.some(f=>/phone code|country calling|dial code|phone prefix|country code/.test(norm(f.label)))
+  const hasPrefix=p.national && items.some(f=>/phone code|country calling|dial code|phone prefix|country code/.test(norm(f.label)))
   for (const f of items) {
     let label=norm(f.label), meta=norm(f.meta), section=norm(f.heading)
     let t=label+' '+meta, k=''
     const isFile=f.type==='file'
-    if (f.locked || /\b(salary|pay|compensation|ctc|desired|preferred location|expected|notice|availability|authorization|authorised|eligible|visa|sponsor|age|dob|birth|gender|marital|pronouns|religion|disability|disabilities|ethnic|race|nationality|citizen|veteran|reference|referee|referral|referred|emergency|consent|agree|captcha|password|otp|cover letter|hear about|ssn|passport|cnic|relocation|pronoun|why|how many|willing|years of|total experience|salary expectation)\b/.test(t+' '+section) ||
+    if (f.locked || /\b(salary|pay|compensation|ctc|desired|preferred location|expected|notice|availability|authorization|authorised|eligible|visa|sponsor|age|dob|birth|gender|marital|pronouns|religion|disability|disabilities|ethnic|race|nationality|citizen|veteran|manager email|manager phone|supervisor|spouse|parent|reference|references|referee|referral|referred|emergency|consent|agree|captcha|password|otp|cover letter|hear about|ssn|passport|cnic|relocation|pronoun|why|how many|willing|years of|total experience|salary expectation)\b/.test(t+' '+section) ||
         /^(do |have you|are you|can you|will you|how |your reason|what |when |where )/.test(label) ||
         /reference|emergency contact|recommendation/.test(section)) {
       f.locked=true
@@ -30,6 +30,7 @@ function suggest(items,p) {
     else if (/phone code|country calling|dial code|phone prefix|country code/.test(t)) k='dial'
     else if (f.type==='tel' || /\b(phone|mobile|telephone|contact number|tel|cell number)\b/.test(t)) k=hasPrefix?'national':'phone'
     else if (/job location|company location|place of work|employer address|school location|working location/.test(t)) continue
+    else if (/^(current )?city (and )?country$/.test(label)) k='location'
     else if (/\b(city|town|address level2)\b/.test(t) && !education && !/company|employment|experience/.test(section)) k='city'
     else if (/\bcountry\b/.test(t) && !education && !/work|employment|experience/.test(section)) k='country'
     else if (/^(current |your |home )?location$|city and country/.test(label)) k='location'
@@ -50,7 +51,7 @@ function suggest(items,p) {
       if (/responsibilit|job description|role description|duties/.test(t)) base='duties'
       else if (work && /start date|start month|start year|\bfrom\b|date started/.test(t)) base='start'
       else if (work && /end date|end month|end year|\bto\b|date ended/.test(t)) base='end'
-      else if (/job title|current (role|position|designation)|designation|position title|^title$/.test(t) && !/applying|applied|vacancy|position sought/.test(t)) base='title'
+      else if (!/applying|applied|vacancy|position sought/.test(t) && (/job title|current (role|position|designation|title)|designation|position title/.test(t) || (work && /^(role|title|position)$/.test(label)))) base='title'
       else if (/\b(employer|organization|company)\b/.test(t) && !/url|address|number|website|size|industry|reason/.test(t)) base='company'
       if (base) {
         const direct=(label+' '+section).match(/(?:experience|employer|role|employment|job|company)\s*(\d+)\b/)
@@ -86,8 +87,8 @@ function answer(f,k,p) {
       aliases=[String(+mm),month,month.slice(0,3)]
     } else if (f.type!=='month') value=mm+'/'+year
   }
-  if (k==='degree' && value==='Bachelor of Science') aliases=['BS','BSc','Bachelor','Bachelor’s degree',"Bachelor's","Bachelors Degree","Bachelor’s degree (BS)","Undergraduate"]
+  if (k==='degree' && /^(bs|bsc|bachelor of science)$/i.test(value)) aliases=['BS','BSc','Bachelor of Science','Bachelor','Bachelor’s degree',"Bachelor's","Bachelors Degree","Bachelor’s degree (BS)","Undergraduate"]
   if (k==='country' && value==='Pakistan') aliases=['PK','PAK']
-  if (k==='dial') aliases=['Pakistan (+92)','+92 Pakistan','Pakistan 92','92']
+  if (k==='dial' && value==='+92') aliases=['Pakistan (+92)','+92 Pakistan','Pakistan 92','92']
   return {id:f.id,signature:f.signature,value,aliases}
 }

@@ -1,0 +1,2 @@
+extension/vendor/pdfjs/*.mjs -text -diff
+extension/vendor/pdfjs/LICENSE -text

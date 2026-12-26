@@ -4,13 +4,25 @@
 <header><img src="48.png" width="32" alt=""><strong>ApplyDesk</strong><span>LOCAL PROFILE</span></header>
 <main>
 <h1>Your application details</h1>
-<p>Enter your answers once, then open ApplyDesk on a job portal. Changes stay in this Chrome profile. Updating the PDF and editing the answers are separate steps.</p>
+<p>Start with a résumé or enter details below. Everything stays in this browser until you fill a form.</p>
 <form id="profile">
-<section><h2>Résumé attachment</h2><p id="file"></p><button type="button" id="remove" hidden>Remove saved PDF</button><label>Choose PDF · up to 5 MB<input type="file" id="upload" accept="application/pdf,.pdf"></label>
-<p>Only check the attachment box on a portal you trust. Selecting a file can trigger an immediate upload.</p></section>
+<section class="source">
+<div class="file-title"><h2>Résumé</h2><span id="file"></span></div>
+<label class="wide">Choose PDF · up to 5 MB<input type="file" id="upload" accept="application/pdf,.pdf"></label>
+<div class="actions wide"><button id="read" class="primary" type="button" disabled>Import from PDF</button>
+<button type="button" id="remove" hidden>Remove saved PDF</button></div>
+<p id="importNote" role="status">Preview suggestions from up to six pages of selectable text. Save profile also saves the chosen PDF for optional attachment.</p>
+</section>
+<dialog id="review" aria-labelledby="reviewTitle">
+<div class="review-head"><small>LOCAL IMPORT</small><h2 id="reviewTitle">Review résumé details</h2>
+<p>Existing answers are unchecked. Select only the changes you want.</p></div>
+<div id="changes"></div>
+<div class="actions"><button id="cancel" type="button">Cancel</button><button class="primary" id="apply" type="button">Use selected</button></div>
+</dialog>
+<nav id="sections" aria-label="Profile sections"></nav>
 <div id="editor"></div>
-<footer><span id="saved" role="status">Changes are saved on this device only.</span><button class="primary">Save profile</button></footer>
+<footer><span id="saved" role="status">Changes are saved on this device only.</span><button id="save" class="primary">Save profile</button></footer>
 </form>
 </main>
-<script src="data.js"></script><script src="profile.js"></script>
+<script src="data.js"></script><script src="parse.js"></script><script src="import.js"></script><script src="profile.js"></script>
 </body></html>

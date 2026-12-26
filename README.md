@@ -1,6 +1,6 @@
 # ApplyDesk
 
-Fill job applications in Chrome using a profile saved on your device. Review the suggested answers, choose whether to attach your CV, and submit the application yourself.
+Import a PDF résumé locally, review suggested answers and fill job applications in Chrome. Tailor individual answers for each employer, undo a fill, and submit the application yourself.
 
 **[Download ZIP](https://github.com/badarfaisal01/ApplyDesk/archive/refs/heads/main.zip)** · [Install in Chrome](#1-install-in-chrome) · [Set up your profile](#2-set-up-your-profile) · [Try the practice form](#try-the-practice-form)
 
@@ -10,6 +10,8 @@ Fill job applications in Chrome using a profile saved on your device. Review the
 </p>
 
 *The screenshots use fictional applicant details on the included practice form.*
+
+**Updating an existing installation?** Keep the same folder path. Pull the latest changes or replace the contents of your existing `extension` directory with the new version. Go to `chrome://extensions`, click the reload icon on ApplyDesk, then refresh any open job portals. Removing the extension deletes the saved profile.
 
 ## 1. Install in Chrome
 
@@ -42,22 +44,28 @@ Click the ApplyDesk icon in the toolbar, then **Edit profile**. The first time y
 
 <img src="docs/images/first-run.png" width="405" alt="First-run popup with Edit profile in the upper right">
 
-1. Enter your contact details, professional summary, skills and education. Leave optional answers blank to skip them.
-2. Add up to three roles, starting with your most recent. Use month and year for dates. Leave the end date blank for an ongoing role.
-3. To save a CV, choose a PDF up to **5 MB** under **Résumé attachment**. The PDF is a separate attachment. ApplyDesk does not extract answers from it.
-4. Click **Save profile** at the bottom. Return to the application tab and reopen ApplyDesk to use your saved answers.
+1. Choose a PDF up to **5 MB** and click **Import from PDF**, or enter your details manually. You can also import from a PDF you already saved.
+2. Check the suggestions and select **Use selected**. Existing answers are unchecked by default. Selecting an unchecked replacement explicitly replaces that answer in the editor.
+3. Review contact details, school, dates and up to three roles, starting with your most recent. Leave the end date blank for an ongoing role. The section links jump to each part of the profile.
+4. Click **Save profile** to store the answers and any chosen PDF. Saving a PDF makes it available as an optional attachment. Use **Remove saved PDF** to keep only the answers. Return to the application tab and reopen ApplyDesk.
+
+The reader checks up to six pages of selectable text. Standard English headings and date ranges such as `Jan 2024 – May 2025` work best. Scanned images, complex columns and password-protected files may need manual entry. Always check the suggested values.
 
 <p align="center">
-  <img src="docs/images/profile.png" width="620" alt="Profile editor showing a saved sample PDF, contact fields and the Save profile button">
+  <img src="docs/images/import.png" width="48%" alt="Choose the résumé suggestions to copy into your profile">
+  <img src="docs/images/profile.png" width="48%" alt="Profile sections and local PDF import controls">
 </p>
 
 ## 3. Fill an application
 
 1. Open the application form on a trusted job portal. Click ApplyDesk and check the site name at the top of the popup.
-2. Review the checked fields. Use a dropdown to correct a match or uncheck a field to skip it. ApplyDesk leaves existing answers in place.
-3. If you want to share your PDF, check **Upload CV** and verify the filename. This option starts unchecked on each scan.
-4. Click **Fill**. The number on the button shows how many fields you selected.
-5. Review the form on the portal. Complete salary, work authorization, consent and any other unanswered questions yourself. On a new step, reopen ApplyDesk or click **Rescan**.
+2. Search by field label or answer. **Select matches**, **Clear selection** and **Fill** apply to the visible rows. Clear the search to see all fields again. Select matches always leaves CV attachments unchecked.
+3. Choose a different profile field from the dropdown, or click **Edit** to tailor a text answer for this application only. **Reset** restores the saved answer. Closing the popup or rescanning discards unsaved one-time edits.
+4. If you want to share your PDF, check **Upload CV** and verify the filename. This option starts unchecked on each scan.
+5. Click **Fill**. The number on the button shows how many fields you selected.
+6. Review the form on the portal. Complete salary, work authorization, consent and any other unanswered questions yourself. On a new step, reopen ApplyDesk or click **Rescan**.
+
+**Undo fill** restores unchanged text fields and dropdowns from the last fill on the same page. You can reopen the popup to undo. It skips fields you edited, replaced controls and file attachments. Navigating or refreshing can clear this option. Undo cannot retract data the website already received.
 
 > [!IMPORTANT]
 > Some portals save answers or upload a PDF as soon as a field changes. Only select information you are ready to share. ApplyDesk never clicks **Next** or **Submit**.
@@ -118,5 +126,10 @@ ApplyDesk uses Manifest V3, JavaScript, HTML and CSS. After editing files in `ex
 Run the profile and matching tests from the repository root with Node.js 20 or newer. No package installation is needed.
 
 ```sh
-node --test tests/profile.test.cjs
+node --test tests/profile.test.cjs tests/import.test.cjs
 ```
+
+
+### Local PDF reader
+
+ApplyDesk loads the bundled [PDF.js distribution](https://www.npmjs.com/package/pdfjs-dist/v/6.5.438) only when you request import. The extension uses the unmodified `build/pdf.min.mjs` and `build/pdf.worker.min.mjs` from `pdfjs-dist@6.5.438`, distributed under [Apache 2.0](extension/vendor/pdfjs/LICENSE). No remote script or document service is required.

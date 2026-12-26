@@ -9,8 +9,13 @@
 <p id="note" aria-live="polite"></p>
 </section>
 <div class="bar"><strong id="count">Form preview</strong><button id="refresh">↻ Rescan</button></div>
+<div id="tools" hidden>
+<input type="search" id="search" placeholder="Find a field or answer" aria-label="Find a field or answer">
+<div class="actions"><button id="suggested">Select matches</button><button id="clear">Clear selection</button></div>
+</div>
+<p id="empty" hidden>No matching fields.</p>
 <div id="rows"></div>
 </main>
-<footer><div id="foot">Only checked fields will be filled.</div><button class="primary" id="fill" disabled>Fill selected</button></footer>
+<footer><button id="undo" hidden>Undo fill</button><div id="foot">Only checked fields will be filled.</div><button class="primary" id="fill" disabled>Fill selected</button></footer>
 <script src="data.js"></script><script src="page.js"></script><script src="match.js"></script><script src="popup.js"></script>
 </body></html>
