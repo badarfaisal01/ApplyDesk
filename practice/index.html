@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'">
+<title>Apply Desk · Practice application</title>
+<style>body{background:#f3f7f3;color:#183336;font:16px/1.5 system-ui;margin:4% auto;max-width:780px}strong{color:#246b55}fieldset{background:white;border-radius:16px;border:1px solid #cee1da;display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:24px;margin:20px 0}legend{font-weight:bold}input:not([type=checkbox]),textarea,select{font:inherit;width:100%;display:block;padding:8px;border:1px solid #9dbab2;border-radius:6px;box-sizing:border-box}label{min-width:0}</style></head>
+<body><strong>APPLY DESK / LOCAL PRACTICE</strong><h1>Software engineer application</h1>
+<p>Open Apply Desk to try the preview. This practice page has no submit button and sends nothing. The last group should stay unchanged.</p>
+<form autocomplete="off">
+<fieldset><legend>Contact</legend>
+<label>First name<input id="first"></label><label>Last name<input id="last"></label>
+<label>Email address<input type="email" id="email"></label><label>Mobile number<input type="tel" id="phone"></label>
+<label>City<input id="city"></label><label>Country<select id="country"><option value="">Select a country</option><option value="PK">Pakistan</option></select></label>
+<label>LinkedIn<input type="url" id="linkedin"></label><label>GitHub<input type="url" id="github"></label>
+<label>Upload CV<input id="cv" type="file" accept=".pdf"></label>
+</fieldset>
+<fieldset><legend>Education</legend>
+<label>University<input id="school"></label><label>Field of study<input id="major"></label>
+<label>Degree<select id="degree"><option value="">Select</option><option value="BS">Bachelor's degree</option></select></label><label>Graduation year<input type="number" id="grad"></label>
+</fieldset>
+<fieldset><legend>Work experience 1</legend>
+<label>Company name<input id="emp"></label><label>Job title<input id="title"></label>
+<label>Start date<input type="month" id="start"></label><label>Responsibilities<textarea id="duties"></textarea></label>
+</fieldset>
+<fieldset><legend>Work experience 2</legend>
+<label>Company name<input id="previous"></label><label>Job title<input id="secondTitle"></label>
+<label>Start date<input type="month" id="secondStart"></label><label>End date<input type="month" id="secondEnd"></label>
+</fieldset>
+<fieldset><legend>Manual review</legend>
+<label>City<input value="Do not overwrite" id="existing"></label>
+<label>Current salary<input id="pay"></label><label>Date of birth<input id="dob" type="date"></label>
+<label>Are you authorized to work in this country?<input id="auth"></label>
+<label>Reference email<input id="guard" type="email"></label><label>Favourite colour<input id="unknown"></label>
+<label><input type="checkbox" id="consent"> I agree</label></fieldset>
+</form><script>window.didSubmit=false;document.querySelector('form').onsubmit=e=>{e.preventDefault();window.didSubmit=true}</script></body></html>
